@@ -110,7 +110,7 @@ async function renderPreview(){
   video.hidden=!available;
   document.querySelector('#download-links').hidden=!available;
   document.querySelector('#preview-title').textContent=job?.project.title||'No video selected';
-  document.querySelector('#preview-detail').textContent=available?job.media.format+' · '+job.media.width+' × '+job.media.height+' · '+job.project.duration+' sec':job?.stage||'MP4 or WebM · 30 fps';
+  document.querySelector('#preview-detail').textContent=available?job.media.format+' · '+job.media.width+' × '+job.media.height+' · '+job.project.duration+' sec':job?.stage||'MP4 or WebM · device-dependent fps';
   if(job)document.querySelector('#preview-aspect').textContent=job.project.aspect;
   if(available&&activeVideo!==job.id){
     releasePreview();activeVideo=job.id;
