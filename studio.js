@@ -1,3 +1,4 @@
+import {planStoryboard} from './director.mjs';
 import {localApi,asset,prepareAudio} from './local-api.mjs';
 const shapes={
   mark:'<path d="m12 2 8 5v10l-8 5-8-5V7l8-5Z"/><path d="m8 9 7 3-7 3V9Z" fill="currentColor" stroke="none"/>',
@@ -110,7 +111,7 @@ async function renderPreview(){
   video.hidden=!available;
   document.querySelector('#download-links').hidden=!available;
   document.querySelector('#preview-title').textContent=job?.project.title||'No video selected';
-  document.querySelector('#preview-detail').textContent=available?job.media.format+' · '+job.media.width+' × '+job.media.height+' · '+job.project.duration+' sec':job?.stage||'MP4 or WebM · device-dependent fps';
+  document.querySelector('#preview-detail').textContent=available?job.media.format+' · '+job.media.width+' × '+job.media.height+' · '+job.project.duration+' sec':job?.stage||'MP4 or WebM · 30 fps';
   if(job)document.querySelector('#preview-aspect').textContent=job.project.aspect;
   if(available&&activeVideo!==job.id){
     releasePreview();activeVideo=job.id;
@@ -192,12 +193,7 @@ async function refresh(){
       if(complete&&!currentProject&&!selectedJob)selectedJob=complete.id;
       autoSelectLatest=false;
     }
-    const current=studio.jobs.find(j=>j.id===selectedJob);
-    if(status.textContent.startsWith('Rendering on this device.')){
-      if(current?.status==='complete')setStatus('Video ready to preview and download.');
-      else if(current?.status==='failed')setStatus(current.error||'Video export failed.',true);
-    }
-    await renderPreview();
+    renderPreview();
   }catch{
     document.querySelector('#connectivity').textContent='Local storage unavailable';
     document.querySelector('.live').classList.add('offline');
@@ -211,8 +207,16 @@ document.querySelector('#use-template').addEventListener('click',()=>{
   newProject();
   form.elements.title.value='Make your business easier to find';
   form.elements.brief.value='Show small business owners how to test their online visibility.';
-  form.elements.script.value='Start with the search | Search for your main service the way a customer would.\nCheck the next step | Make your services, location, and contact details easy to find.';
+  form.elements.script.value=planStoryboard({title:form.elements.title.value,brief:form.elements.brief.value,duration:30}).script;
+  form.elements.duration.value=30;form.elements.aspect.value='9:16';updateAspect();
   form.elements.category.value='visibility';
+});
+document.querySelector('#plan-story').addEventListener('click',()=>{
+  try{
+    if(form.elements.script.value.trim()&&!confirm('Replace your current script?'))return;
+    const plan=planStoryboard({title:form.elements.title.value,brief:form.elements.brief.value,duration:Number(form.elements.duration.value)});
+    form.elements.script.value=plan.script;setStatus('Storyboard ready: '+plan.topic+'. Edit the script or render.');
+  }catch(error){setStatus(error.message,true);}
 });
 form.elements.aspect.addEventListener('change',updateAspect);
 form.elements.engine.addEventListener('change',updateCapture);
@@ -224,6 +228,7 @@ form.addEventListener('submit',async(event)=>{
   setStatus('Saving project…');
   try{
     const fields=Object.fromEntries(new FormData(form));
+    if(event.submitter?.value==='render'&&!fields.script.trim()&&fields.brief.trim()){fields.script=planStoryboard(fields).script;form.elements.script.value=fields.script;}
     fields.id=currentProject;
     const project=await post('/api/projects',fields);
     currentProject=project.id;

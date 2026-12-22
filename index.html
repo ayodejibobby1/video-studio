@@ -31,14 +31,16 @@
           <div><h1>Create a video</h1><p>Turn your script into an animated, captioned video.</p></div>
           <button class="button subtle" type="button" id="new-project"><span data-icon="plus"></span> New project</button>
         </div>
-        <div class="mode-bar"><div><strong>Browser rendering</strong><small>Videos and projects are saved on this device. No cloud renderer or server upload is used.</small></div><details><summary>Private renderer</summary><p>For Remotion, Blender, FFmpeg and synthesized narration, open your independently hosted private studio. This site does not host those engines.</p><label class="field">Your private HTTPS studio URL<input id="private-url" type="url" placeholder="https://your-private-host.example"></label><button id="open-private" class="button subtle" type="button">Open private studio</button><p id="private-status" class="hint" role="status"></p></details></div><div class="compose-grid">
+        <div class="mode-bar"><div><strong>Browser rendering</strong><small>Videos and projects are saved on this device. No cloud renderer or server upload is used.</small></div><details><summary>Private renderer</summary><p>For server-side illustrated motion, Remotion, Blender, FFmpeg and synthesized narration, open your independently hosted private studio. This site does not host those engines.</p><label class="field">Your private HTTPS studio URL<input id="private-url" type="url" placeholder="https://your-private-host.example"></label><button id="open-private" class="button subtle" type="button">Open private studio</button><p id="private-status" class="hint" role="status"></p></details></div><div class="compose-grid">
           <form class="card editor" id="project-form">
             <div class="card-heading"><div><span data-icon="create"></span><h2>Project brief</h2></div><button type="button" class="text-button" id="use-template">Load example</button></div>
             <label class="field">Project title<input name="title" maxlength="100" required placeholder="e.g. Your Customers Are Searching"></label>
             <label class="field">Brief<textarea name="brief" maxlength="900" rows="2" placeholder="What should viewers learn or do?"></textarea></label>
-            <label class="field">Script <small>One scene per line. Use Heading | Caption to set both (up to eight scenes).</small>
+            <label class="field">Script <small>One scene per line: Heading | Caption | Visual (up to eight scenes).</small>
               <textarea name="script" maxlength="2600" rows="5" placeholder="Open with a question | Add a short caption for this scene."></textarea>
             </label>
+            <button class="button subtle" type="button" id="plan-story">Plan storyboard from brief</button>
+            <p class="hint">Free offline business-topic templates. Automatically animated illustrations, not AI-generated footage.</p>
             <div class="form-grid">
               <label class="field">Category<select name="category"></select></label>
               <label class="field">Visual style<select name="style"></select></label>
@@ -70,7 +72,7 @@
                 </div>
                 <video id="video" controls playsinline preload="metadata" hidden></video>
               </div>
-              <div class="preview-footer"><div><strong id="preview-title">No video selected</strong><small id="preview-detail">MP4 or WebM · device-dependent fps</small></div><div class="download-links" id="download-links" hidden><a class="button subtle" id="srt-link">SRT</a><a class="button subtle" id="download-link"><span data-icon="download"></span> <span id="download-format">Video</span></a></div></div>
+              <div class="preview-footer"><div><strong id="preview-title">No video selected</strong><small id="preview-detail">MP4 or WebM · 30 fps</small></div><div class="download-links" id="download-links" hidden><a class="button subtle" id="srt-link">SRT</a><a class="button subtle" id="download-link"><span data-icon="download"></span> <span id="download-format">Video</span></a></div></div>
             </section>
             <section class="card queue-card">
               <div class="card-heading"><div><span data-icon="queue"></span><h2>Render queue</h2></div><button type="button" class="text-button" data-view="queue">View all <span data-icon="arrow"></span></button></div>
