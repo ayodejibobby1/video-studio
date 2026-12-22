@@ -111,7 +111,7 @@ async function renderPreview(){
   video.hidden=!available;
   document.querySelector('#download-links').hidden=!available;
   document.querySelector('#preview-title').textContent=job?.project.title||'No video selected';
-  document.querySelector('#preview-detail').textContent=available?job.media.format+' · '+job.media.width+' × '+job.media.height+' · '+job.project.duration+' sec':job?.stage||'MP4 or WebM · 30 fps';
+  document.querySelector('#preview-detail').textContent=available?job.media.format+' · '+job.media.width+' × '+job.media.height+' · '+job.project.duration+' sec':job?.stage||'MP4 or WebM · device-dependent fps';
   if(job)document.querySelector('#preview-aspect').textContent=job.project.aspect;
   if(available&&activeVideo!==job.id){
     releasePreview();activeVideo=job.id;
@@ -193,7 +193,12 @@ async function refresh(){
       if(complete&&!currentProject&&!selectedJob)selectedJob=complete.id;
       autoSelectLatest=false;
     }
-    renderPreview();
+    const current=studio.jobs.find(j=>j.id===selectedJob);
+    if(status.textContent.startsWith('Rendering on this device.')){
+      if(current?.status==='complete')setStatus('Video ready to preview and download.');
+      else if(current?.status==='failed')setStatus(current.error||'Video export failed.',true);
+    }
+    await renderPreview();
   }catch{
     document.querySelector('#connectivity').textContent='Local storage unavailable';
     document.querySelector('.live').classList.add('offline');
