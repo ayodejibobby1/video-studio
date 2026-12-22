@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="robots" content="noindex,nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; media-src 'self' blob:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Universal Video Automation Studio</title>
+  <link rel="stylesheet" href="./studio.css">
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="Universal Studio home"><span class="brand-icon" data-icon="mark"></span><span>Universal<span>VIDEO STUDIO</span></span></a>
+    <nav aria-label="Studio navigation">
+      <button class="nav-link active" data-view="create"><span data-icon="create"></span>Create video</button>
+      <button class="nav-link" data-view="projects"><span data-icon="folder"></span>Projects</button>
+      <button class="nav-link" data-view="queue"><span data-icon="queue"></span>Render queue <span id="queue-count" hidden></span></button>
+    </nav>
+    <div class="workspace"><b>AB</b><span><strong>AyodejiBobby</strong><small>Local workspace</small></span><span data-icon="lock"></span></div>
+  </aside>
+  <main class="main">
+    <header class="main-header">
+      <span><span class="header-icon" data-icon="mark"></span>Workspace <span class="breadcrumb">/</span> <strong id="breadcrumb">Create video</strong></span>
+      <span class="live"><i></i><span id="connectivity">Checking browser</span></span>
+    </header>
+    <div class="content">
+      <section id="create-view">
+        <div class="page-heading">
+          <div><h1>Create a video</h1><p>Turn your script into an animated, captioned video.</p></div>
+          <button class="button subtle" type="button" id="new-project"><span data-icon="plus"></span> New project</button>
+        </div>
+        <div class="mode-bar"><div><strong>Browser rendering</strong><small>Videos and projects are saved on this device. No cloud renderer or server upload is used.</small></div><details><summary>Private renderer</summary><p>For Remotion, Blender, FFmpeg and synthesized narration, open your independently hosted private studio. This site does not host those engines.</p><label class="field">Your private HTTPS studio URL<input id="private-url" type="url" placeholder="https://your-private-host.example"></label><button id="open-private" class="button subtle" type="button">Open private studio</button><p id="private-status" class="hint" role="status"></p></details></div><div class="compose-grid">
+          <form class="card editor" id="project-form">
+            <div class="card-heading"><div><span data-icon="create"></span><h2>Project brief</h2></div><button type="button" class="text-button" id="use-template">Load example</button></div>
+            <label class="field">Project title<input name="title" maxlength="100" required placeholder="e.g. Your Customers Are Searching"></label>
+            <label class="field">Brief<textarea name="brief" maxlength="900" rows="2" placeholder="What should viewers learn or do?"></textarea></label>
+            <label class="field">Script <small>One scene per line. Use Heading | Caption to set both (up to eight scenes).</small>
+              <textarea name="script" maxlength="2600" rows="5" placeholder="Open with a question | Add a short caption for this scene."></textarea>
+            </label>
+            <div class="form-grid">
+              <label class="field">Category<select name="category"></select></label>
+              <label class="field">Visual style<select name="style"></select></label>
+              <label class="field">Duration (seconds)<input name="duration" value="15" type="number" min="6" max="60" step="1" required></label>
+              <label class="field">Aspect ratio<select name="aspect"></select></label>
+            </div>
+            <label class="field">Render engine<select name="engine"></select></label>
+            <div class="capture-row">
+              <label class="field">Screen recording<select name="captureId"><option value="">No recording</option></select></label>
+              <label class="button subtle upload"><span data-icon="upload"></span><span id="upload-text">Upload</span><input type="file" accept="video/mp4,video/webm,.mp4,.webm" id="capture-file"></label>
+            </div>
+            <p class="hint" id="capture-hint">Use a real MP4 or WebM as part of your video.</p>
+            <div class="capture-row audio-row"><label class="field">Narration audio (optional)<select name="audioId"><option value="">No audio</option></select></label><label class="button subtle upload"><span data-icon="upload"></span><span id="audio-upload-text">Upload</span><input id="audio-file" type="file" accept="audio/*"></label></div>
+            <p class="hint">Import recorded narration or music, matched to your video duration. Browser mode does not synthesize speech.</p>
+            <div class="actions">
+              <button class="button subtle" type="submit" value="save">Save</button>
+              <button class="button primary" type="submit" value="render"><span data-icon="play"></span> Render video</button>
+            </div>
+            <p class="form-status" id="form-status" role="status"></p>
+          </form>
+          <div class="preview-column">
+            <section class="card preview-card">
+              <div class="card-heading"><div><span data-icon="monitor"></span><h2>Preview</h2></div><span class="preview-aspect" id="preview-aspect">16:9</span></div>
+              <div class="player" id="player">
+                <div class="empty-preview" id="empty-preview">
+                  <div class="preview-orbit"><div class="preview-gem"><span data-icon="play"></span></div><i></i></div>
+                  <strong>Your video appears here</strong>
+                  <small>Run a render to watch the result.</small>
+                </div>
+                <video id="video" controls playsinline preload="metadata" hidden></video>
+              </div>
+              <div class="preview-footer"><div><strong id="preview-title">No video selected</strong><small id="preview-detail">MP4 or WebM · 30 fps</small></div><div class="download-links" id="download-links" hidden><a class="button subtle" id="srt-link">SRT</a><a class="button subtle" id="download-link"><span data-icon="download"></span> <span id="download-format">Video</span></a></div></div>
+            </section>
+            <section class="card queue-card">
+              <div class="card-heading"><div><span data-icon="queue"></span><h2>Render queue</h2></div><button type="button" class="text-button" data-view="queue">View all <span data-icon="arrow"></span></button></div>
+              <div class="list" id="recent-jobs"></div>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section id="projects-view" hidden>
+        <div class="page-heading"><div><h1>Projects</h1><p>Reopen a saved brief and render a new version.</p></div><button class="button primary" type="button" data-new><span data-icon="plus"></span> New project</button></div>
+        <section class="card library"><div class="card-heading"><div><span data-icon="folder"></span><h2>Saved projects</h2></div></div><div class="list" id="projects"></div></section>
+      </section>
+      <section id="queue-view" hidden>
+        <div class="page-heading"><div><h1>Render queue</h1><p>Follow active renders and open completed videos.</p></div><button class="button subtle" type="button" data-view="create">Back to editor</button></div>
+        <section class="card library"><div class="card-heading"><div><span data-icon="queue"></span><h2>Render history</h2></div></div><div class="list" id="all-jobs"></div></section>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
