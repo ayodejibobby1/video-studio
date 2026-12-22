@@ -192,7 +192,12 @@ async function refresh(){
       if(complete&&!currentProject&&!selectedJob)selectedJob=complete.id;
       autoSelectLatest=false;
     }
-    renderPreview();
+    const current=studio.jobs.find(j=>j.id===selectedJob);
+    if(status.textContent.startsWith('Rendering on this device.')){
+      if(current?.status==='complete')setStatus('Video ready to preview and download.');
+      else if(current?.status==='failed')setStatus(current.error||'Video export failed.',true);
+    }
+    await renderPreview();
   }catch{
     document.querySelector('#connectivity').textContent='Local storage unavailable';
     document.querySelector('.live').classList.add('offline');
